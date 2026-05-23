@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: grpc-server
+
+  grpc:
+    server:
+      # На каком порту слушает gRPC. По умолчанию 9090. HTTP-порт (8080) не используется,
+      # пока не подключён servlet-режим или actuator.
+      port: 9090
+
+      # Bind-address. '*' = все интерфейсы (по умолчанию). Можно '127.0.0.1' для локала.
+      host: '*'
+
+      # Максимальный размер входящего сообщения. Default 4 MiB. Если ждёшь больших payload'ов
+      # (картинки, бинарь) — увеличить. Если клиент пришлёт больше — сервер бросит RESOURCE_EXHAUSTED.
+      max-inbound-message-size: 4MB
+
+      # Reflection API — позволяет grpcurl/Postman узнавать схему сервиса. По умолчанию true.
+      # В проде иногда отключают, чтоб не раскрывать список методов.
+      reflection:
+        enabled: true
+
+      # Health checks. По умолчанию true. Spring gRPC регистрирует grpc.health.v1.Health сервис,
+      # который выдаёт статус всех сервисов. Используется k8s probes и L7 балансировщиками.
+      health:
+        enabled: true
+        actuator:
+          # Привязать gRPC health к Spring Boot Actuator health indicators.
+          enabled: true
+          # Можно указать имена health indicator'ов, чьи статусы попадут в gRPC health.
+          # health-indicator-paths: db,redis
+
+      # Время на graceful shutdown. Сервер перестаёт принимать новые соединения и ждёт
+      # завершения текущих RPC до этого срока. Default 30s.
+      shutdown-grace-period: 30s
+
+      # Keep-alive ping'и через HTTP/2. Полезно, если между клиентом и сервером есть NAT/LB,
+      # рвущий "idle" соединения. Default time=2h — для прод-микросервисов обычно ставят меньше.
+      # keep-alive:
+      #   time: 30s
+      #   timeout: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Экспонируем основные endpoint'ы Actuator. Доступны на http://localhost:8080/actuator
+        # ВАЖНО: actuator слушает обычный HTTP-порт (8080), gRPC — отдельный (9090).
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      # Показывать детали health-checks (для разработки). В проде — never или when-authorized.
+      show-details: always
+
+logging:
+  level:
+    # Логи самого gRPC-сервера. DEBUG покажет каждый RPC; для учебы — полезно.
+    io.grpc: INFO
+    org.springframework.grpc: INFO
+    com.munsun.grpc_server: DEBUG

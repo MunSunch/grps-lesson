@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.munsun.grpc_server.proto";
+option java_outer_classname = "HelloProto";
+
+package com.munsun.hello.v1;
+
+service HelloService {
+  rpc SayHello (HelloRequest) returns (HelloReply);
+  rpc LotsOfReplies (HelloRequest) returns (stream HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+  int32 repeat_count = 2;
+}
+
+message HelloReply {
+  string message = 1;
+  int64 server_timestamp_ms = 2;
+}
